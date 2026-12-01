@@ -1,0 +1,3 @@
+Rational checks PASS; discrepancies 1/128 and -9/9280
+Independent finite-threshold integral checks PASS: 240
+Both analytic nonimplications verified (quadrature is corroboration, not proof).

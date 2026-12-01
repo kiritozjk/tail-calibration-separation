@@ -1,0 +1,151 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\title{Separating marginal and probabilistic tail calibration}
+\author{Jingkun Zhang\\{\small Independent Researcher}\\{\small ORCID: 0009-0002-5055-2527}}
+\date{Research note v0.1 --- December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allen, Koh, Segers and Ziegel (2025), Appendix C, conjecture that marginal and probabilistic tail calibration generally do not imply each other. We establish both nonimplications using continuous nonnegative outcomes and shifted-exponential predictive distributions based on observed covariates. Exact finite-threshold identities yield uniform limits for excess survival functions and explicit limiting excess probability integral transform distributions. The examples also identify the different cancellation conditions underlying the two diagnostics. This is an internally checked mathematical result, not a claim of worldwide priority or empirical forecast improvement.
+\end{abstract}
+\section{Problem}
+In extreme-event forecast verification, correctly predicting the frequency of exceedances need not ensure correctly predicting their severity. Allen et al.\ \cite{allen}, Definition 4(c) and Appendix C, Definition 24 of arXiv v3, formulate two unconditional notions and conjecture their mutual nonimplication after Proposition 30. We retain their asymptotic definitions, rather than replacing them with fixed-threshold analogues.
+
+Let $Y$ be the outcome, $F$ a random continuous predictive CDF, and assume both have infinite upper endpoints. Write $F_t(x)=(F(t+x)-F(t))/(1-F(t))$ for $x\ge0$ and $Z_t=F_t(Y-t)$ on $\{Y>t\}$. Both notions require the occurrence ratio
+\[
+ \Prob(Y>t)/\E[1-F(t)]\longrightarrow1.
+\]
+Probabilistic tail calibration (PTC) additionally requires
+$\Prob(Z_t\le u\mid Y>t)\to u$ for every $u\in[0,1]$.
+Marginal tail calibration (MTC) additionally requires
+\[
+ \sup_{x\ge0}|\Prob(Y-t\le x\mid Y>t)
+            -\E[F_t(x)\mid Y>t]|\to0.
+\]
+All limits are as $t\to\infty$. See \cite{allen}, Eqs.~(5), (6), (25). Tail calibration has also been used to motivate training penalties for predictive models \cite{wessel}.
+
+\section{A common model and finite-threshold identities}
+Let $J$ be a finite regime with probabilities $\pi_j>0$. Independently draw $L$ from an exponential distribution of rate one. Given $J=j$, draw a nonnegative continuous $V$ independently of $L$, with finite $A_j=\E[e^V\mid J=j]$. The observation is $Y=L+V$. The available information is $(J,L)$; the forecast $F$ is the law of $L+E_j$, where $E_j$ has exponential rate $\beta_j>1$. The forecast is issued without observing $V$. All predictive CDFs are continuous, all outcome laws used below are continuous, and all endpoints are infinite.
+
+For $t\ge0$ define
+\[
+ A_j(t)=\E[e^{\min(V,t)}\mid J=j],\quad
+ A(t)=\sum_j\pi_j A_j(t),\quad A=\sum_j\pi_j A_j,
+\]
+and put $B_j=\beta_j/(\beta_j-1)$, $B=\sum_j\pi_j B_j$.
+Let $B_j(t)=B_j-(B_j-1)e^{-(\beta_j-1)t}$. Then
+\begin{equation}
+ \Prob(Y>t)=e^{-t}A(t),\qquad
+ \E[1-F(t)]=e^{-t}\sum_j\pi_j B_j(t). \label{eq:occ}
+\end{equation}
+Indeed, conditional on $V=v$, $\Prob(L+v>t)=e^{-t}e^{\min(v,t)}$; the same calculation with $E_j$ gives the forecast identity. Hence occurrence calibration holds exactly when $A=B$ in the limit.
+
+For $x\ge0$ the observed excess survival equals
+\begin{equation}
+ \Prob(Y-t>x\mid Y>t)=e^{-x}A(t+x)/A(t). \label{eq:true}
+\end{equation}
+It converges uniformly in $x\ge0$ to $e^{-x}$, since $A(t)\uparrow A$ and the ratio lies in $[1,A/A(t)]$.
+
+Write $U=t-L$, whose density on $(-\infty,t]$ is $e^{-t}e^u$. The forecast excess survival is
+$\exp[-\beta_j((U+x)_+-U_+)]$, where $a_+=\max(a,0)$.
+For $u<0$ the event $V>u$ occurs with probability one; integration gives
+\[
+ \int_{-\infty}^0 e^u e^{-\beta_j(u+x)_+}\,du
+ =B_j e^{-x}-(B_j-1)e^{-\beta_j x}.
+\]
+For $u\ge0$ the forecast survival is $e^{-\beta_j x}$, and
+$\int_0^t e^u\Prob(V>u\mid J=j)\,du=A_j(t)-1$.
+Dividing the sum of these integrals by $A(t)$ yields the exact formula
+\begin{equation}
+ \E[1-F_t(x)\mid Y>t]
+ =\frac{B e^{-x}+\sum_j\pi_j(A_j(t)-B_j)e^{-\beta_j x}}{A(t)}.
+ \label{eq:mtc}
+\end{equation}
+Convergence to the corresponding expression with $A_j(t)$ replaced by $A_j$ is uniform in $x\ge0$, because there are finitely many bounded exponential functions and $A(t)\to A>0$. Under occurrence calibration, MTC therefore holds if and only if the sum $\sum_j\pi_j(A_j-B_j)e^{-\beta_j x}$ vanishes identically. For distinct rates this is equivalent to $A_j=B_j$ for every regime, by linear independence of exponentials.
+
+For the PTC diagnostic let $W_t=1-Z_t$ and fix $0<w<1$. Set $z_j=-\log(w)/\beta_j$. On $\{Y>t\}$,
+$W_t=e^{-\beta_j(V-U_+)}$.
+The event $W_t\le w$ together with $Y>t$ is, up to null boundaries, equivalent to $V\ge z_j$ and $U\le V-z_j$. Thus
+\begin{equation}
+ \Prob(W_t\le w\mid Y>t)
+ =\frac{\sum_j\pi_j\E[{\bf1}_{V\ge z_j}e^{\min(t,V-z_j)}\mid J=j]}{A(t)}.
+ \label{eq:pit}
+\end{equation}
+Monotone convergence gives the numerator limit
+$\sum_j\pi_j e^{-z_j}\E[e^V{\bf1}_{V\ge z_j}\mid J=j]$.
+In particular if $V$ has exponential rate $\gamma>1$ in a component, its numerator contribution in regime $j$ equals
+\[
+ \left[\frac{\gamma}{\gamma-1}
+       -\frac{e^{-(\gamma-1)t}}{\gamma-1}\right] w^{\gamma/\beta_j}.
+\]
+This follows by exponential memorylessness at $z_j$. The formula extends by linearity to any finite linear combination of exponential densities that is itself a probability density. For the continuous laws here $W_t$ has no atoms at zero or one; a uniform limiting distribution for $W_t$ is equivalent to one for $Z_t$.
+
+\section{Two nonimplications}
+\begin{theorem}
+Marginal and probabilistic tail calibration do not imply each other, even with continuous predictive distributions, continuous nonnegative outcomes, common infinite endpoints and forecasts based on observed information.
+\end{theorem}
+\begin{proof}
+First use one regime, $\beta=3$, and let the conditional law of $V$ be
+\[
+ \tfrac38\operatorname{Exp}(2)+\tfrac58\operatorname{Exp}(6),
+\]
+where $\operatorname{Exp}(r)$ denotes rate $r$. Then
+$A=(3/8)2+(5/8)(6/5)=3/2=B$. Equation~\eqref{eq:mtc} and uniform convergence prove MTC. But Eq.~\eqref{eq:pit} gives
+\[
+ \lim_{t\to\infty}\Prob(W_t\le w\mid Y>t)
+ =\tfrac12 w^{2/3}+\tfrac12 w^2.
+\]
+At $w=1/8$ this is $17/128$, not $1/8$. Hence PTC fails.
+
+For the reverse direction use three equiprobable regimes with
+\[
+ (\beta_1,\beta_2,\beta_3)=(2,3,4),\qquad
+ (c_1,c_2,c_3)=(9/80,-1/2,63/160).
+\]
+In regime $j$ let $V$ have density on $v\ge0$
+\[
+ (1-c_j)\beta_j e^{-\beta_j v}
+       +c_j\,2\beta_j e^{-2\beta_j v}.
+\]
+This integrates to one. For $0\le c_j\le1$ it is a mixture; for the negative coefficient, factoring out $\beta_j e^{-\beta_j v}$ leaves
+$1-c_j+2c_j e^{-\beta_j v}\ge1+c_j=1/2$.
+Thus it is a strictly positive continuous density (not a negative probability mixture).
+
+Put $C_j=2\beta_j/(2\beta_j-1)$. Direct rational arithmetic yields
+\[
+ \sum_j c_j B_j=\sum_j c_j C_j=0,\qquad
+ (A_j-B_j)_{j=1}^3=(-3/40,3/20,-3/40),
+\]
+where $A_j=(1-c_j)B_j+c_j C_j$. Hence $A=B=29/18$ and occurrence calibration holds. Equation~\eqref{eq:pit} yields the limiting conditional CDF
+\[
+ \frac{\sum_j\pi_j[(1-c_j)B_j w+c_j C_j w^2]}{A}=w.
+\]
+Thus PTC holds. On the other hand the limiting difference between the forecast and true excess survival functions, by Eqs.~\eqref{eq:true}--\eqref{eq:mtc}, is
+\[
+ -\frac9{580}e^{-2x}(1-e^{-x})^2.
+\]
+At $x=\log2$ it equals $-9/9280$, so the supremum in the MTC definition cannot tend to zero. This proves the reverse nonimplication.
+\end{proof}
+
+\section{Interpretation and scope}
+The first example matches the mean predicted conditional excess law asymptotically but not the excess PIT distribution. The second example cancels PIT errors across heterogeneous forecast regimes while leaving a systematic marginal severity discrepancy. These examples do not contradict the equivalence under common limiting generalized Pareto parameters in Proposition 31 of \cite{allen}: conditional forecast excess shapes in the present construction are not required to converge to a common deterministic scale and shape.
+
+The two examples prove the conjectured nonimplications under the original asymptotic definitions; they do not imply that either diagnostic is dispensable or that one universally has better statistical power. In particular, a forecast evaluation for extreme rainfall can in principle pass one of these diagnostics while failing the other. Neither construction is a real precipitation hindcast; finite-sample sampling uncertainty, model training and temporal dependence are separate questions.
+
+The accompanying Python verifier checks the rational coefficient identities and independently integrates the finite-threshold survival and PIT probabilities for multiple thresholds and arguments. These numerical checks corroborate the analytic derivations; the limits above supply the proof. The original arXiv v3 and published metadata were checked. Targeted searches by title, terms and conjecture located the original work and related tail recalibration work, but no matching proof. The search is bounded, not a comprehensive priority review; two recent related preprints were identified only at abstract or search-result level. No claim of worldwide first discovery or external peer review is made.
+
+\paragraph{Attribution and rights.}
+Jingkun Zhang is the accountable human author. ChatGPT assisted literature screening, derivation, verification and writing. AI systems are not scholarly authors. Original text and documentation are CC BY 4.0; original code is MIT, to the extent rights held.
+
+\begin{thebibliography}{9}
+\bibitem{allen} S. Allen, J. Koh, J. Segers, J. Ziegel (2025). Tail calibration of probabilistic forecasts. \emph{JASA}, 120(552), 2796--2808. \href{https://doi.org/10.1080/01621459.2025.2506194}{doi:10.1080/01621459.2025.2506194}. \href{https://arxiv.org/html/2407.03167v3}{arXiv:2407.03167v3}, Appendix C.
+\bibitem{wessel} J. B. Wessel, M. Schillinger, F. Kwasniok, S. Allen (2026). Enforcing tail calibration when training probabilistic forecast models. \emph{International Journal of Forecasting}, 42(4), 1336--1356. \href{https://arxiv.org/abs/2506.13687}{arXiv:2506.13687}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite this research note and reproducibility package."
+title: "Separating marginal and probabilistic tail calibration"
+type: software
+version: "0.1"
+authors:
+  - given-names: Jingkun
+    family-names: Zhang
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0002-5055-2527"
+repository-code: "https://github.com/kiritozjk/tail-calibration-separation"
+abstract: "We prove the two nonimplications conjectured by Allen, Koh, Segers and Ziegel (2025), Appendix C: marginal tail calibration does not imply probabilistic tail calibration, and conversely. Both examples use continuous nonnegative observations and continuous shifted-exponential predictive distributions issued from observed covariates. Exact finite-threshold identities and uniform limits establish the claims; rational coefficients make the cancellation transparent. No certified global priority or empirical forecasting claim."
